@@ -17,6 +17,7 @@ import {
   X,
   QrCode,
   Wallet,
+  Store,
   HelpCircle,
   MessageCircle,
 } from "lucide-react";
@@ -44,6 +45,7 @@ export function Sidebar() {
     { href: "/dashboard/links", label: d.nav.links, icon: Link2 },
     { href: "/dashboard/bio", label: d.nav.bio, icon: FileText },
     { href: "/dashboard/qrcode", label: d.nav.qrcode, icon: QrCode },
+    { href: "/dashboard/store", label: d.nav.store, icon: Store },
     { href: "/dashboard/payments", label: d.nav.payments, icon: Wallet },
     { href: "/dashboard/analytics", label: d.nav.analytics, icon: BarChart3 },
     { href: "/dashboard/billing", label: d.nav.billing, icon: CreditCard },

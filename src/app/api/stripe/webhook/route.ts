@@ -25,6 +25,19 @@ export async function POST(req: NextRequest) {
 
   try {
     switch (event.type) {
+      case "account.updated": {
+        // Onboarding Stripe Connect d'un créateur terminé (ou révoqué).
+        const account = event.data.object as Stripe.Account;
+        const userId = account.metadata?.userId;
+        if (!userId) break;
+
+        await db.user.update({
+          where: { id: userId },
+          data: { stripeChargesEnabled: account.charges_enabled ?? false },
+        });
+        break;
+      }
+
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
         const { userId, plan, billing } = session.metadata || {};

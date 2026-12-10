@@ -23,6 +23,11 @@ model User {
   company             String?
   customDomain        String?          @unique
   onboardingCompleted Boolean          @default(true)
+  // Vente de produits (Stripe Connect) : compte connecté du créateur et état
+  // de son onboarding. Rempli par /api/seller/onboarding et le webhook
+  // account.updated.
+  stripeAccountId     String?          @unique
+  stripeChargesEnabled Boolean         @default(false)
   accounts            Account[]
   analytics           Analytics[]
   bioPage             BioPage?
