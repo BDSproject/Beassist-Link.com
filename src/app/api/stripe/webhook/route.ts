@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { headers } from "next/headers";
-import { stripe } from "@/lib/stripe";
+import { stripe, getStripeWebhookSecret } from "@/lib/stripe";
 import { db } from "@/database/client";
 import type Stripe from "stripe";
 
@@ -9,15 +9,17 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   const body = await req.text();
   const signature = headers().get("stripe-signature")!;
+  const webhookSecret = getStripeWebhookSecret();
+
+  if (!webhookSecret) {
+    console.error("Webhook secret manquant : STRIPE_WEBHOOK_SECRET non configuré");
+    return NextResponse.json({ error: "Webhook secret missing" }, { status: 500 });
+  }
 
   let event: Stripe.Event;
 
   try {
-    event = stripe.webhooks.constructEvent(
-      body,
-      signature,
-      process.env.STRIPE_WEBHOOK_SECRET!
-    );
+    event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
   } catch (error) {
     console.error("Webhook signature error:", error);
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });

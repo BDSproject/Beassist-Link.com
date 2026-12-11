@@ -1,17 +1,53 @@
 import Stripe from "stripe";
 
+// ── Branchement test / live ──────────────────────────────────────────────────
+// Deux clés distinctes, pour ne jamais mélanger les données de test et les
+// données réelles :
+//   - STRIPE_SECRET_KEY            : clé de production (sk_live_…)
+//   - STRIPE_TEST_SECRET_KEY       : clé de test (sk_test_…)
+//
+// La clé de test n'est utilisée qu'en environnement de développement
+// (next dev) ou de prévisualisation Vercel (VERCEL_ENV=preview). En production
+// (Vercel, VERCEL_ENV=production), on utilise toujours la clé live.
+function isTestEnvironment(): boolean {
+  return (
+    process.env.NODE_ENV === "development" ||
+    process.env.VERCEL_ENV === "preview"
+  );
+}
+
+function resolveStripeKey(): string {
+  const testKey = process.env.STRIPE_TEST_SECRET_KEY?.trim();
+  if (isTestEnvironment() && testKey) {
+    return testKey;
+  }
+  return process.env.STRIPE_SECRET_KEY?.trim() || "sk_test_placeholder_not_configured";
+}
+
+function resolveStripeWebhookSecret(): string {
+  const testSecret = process.env.STRIPE_TEST_WEBHOOK_SECRET?.trim();
+  if (isTestEnvironment() && testSecret) {
+    return testSecret;
+  }
+  return process.env.STRIPE_WEBHOOK_SECRET?.trim() || "";
+}
+
 // Lazy initialization : Stripe n'est instancié qu'à l'exécution, jamais au build
 let _stripe: Stripe | null = null;
 
 export function getStripe(): Stripe {
   if (!_stripe) {
-    const key = (process.env.STRIPE_SECRET_KEY || "sk_test_placeholder_not_configured").trim();
-    _stripe = new Stripe(key, {
+    _stripe = new Stripe(resolveStripeKey(), {
       apiVersion: "2025-02-24.acacia",
       typescript: true,
     });
   }
   return _stripe;
+}
+
+/** Secret utilisé pour valider les webhooks entrants (test ou live). */
+export function getStripeWebhookSecret(): string {
+  return resolveStripeWebhookSecret();
 }
 
 // Export direct pour la compatibilité avec le code existant
